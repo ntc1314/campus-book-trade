@@ -11,6 +11,8 @@ import java.util.List;
 public interface OrderService extends IService<OrderInfo> {
     // 创建订单（下单）
     R<String> createOrder(OrderInfo orderInfo);
+    // 删除订单并恢复书籍上架状态
+    R<String> deleteOrder(Long orderId);
     // 查询我的订单（根据用户ID）- 返回OrderVo列表（包含书名）
     R<List<OrderVo>> getMyOrders(Long userId);
 }

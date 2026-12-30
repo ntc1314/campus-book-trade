@@ -18,19 +18,31 @@ public class OrderController {
         return orderService.createOrder(orderInfo);
     }
     @GetMapping("/my/{userId}")
-    public R<List<OrderVo>> getMyOrders(@PathVariable Long userId) {
+    public R<List<OrderVo>> getMyOrders(
+            @PathVariable Long userId,
+            @RequestAttribute(value = "userId", required = false) Long currentUserId,
+            @RequestAttribute(value = "role", required = false) String role
+    ) {
+        // 普通用户只能查看自己的订单，管理员可查看任意用户订单
+        if (!"admin".equals(role) && !userId.equals(currentUserId)) {
+            return R.fail("权限不足！只能查看自己的订单");
+        }
         return orderService.getMyOrders(userId);
     }
     @PutMapping("/updateStatus/{orderId}")
     public R<String> updateOrderStatus(
             @PathVariable Long orderId,
             @RequestParam Integer status,
-            @RequestHeader(required = false) String token
+            @RequestAttribute(value = "userId", required = false) Long currentUserId,
+            @RequestAttribute(value = "role", required = false) String role
     ) {
         try {
             OrderInfo order = orderService.getById(orderId);
             if (order == null) {
                 return R.fail("订单不存在！");
+            }
+            if (!"admin".equals(role) && !currentUserId.equals(order.getUserId())) {
+                return R.fail("权限不足！只能操作自己的订单");
             }
             order.setStatus(status);
             boolean updateSuccess = orderService.updateById(order);
@@ -44,31 +56,22 @@ public class OrderController {
             return R.fail("系统异常，修改失败：" + e.getMessage());
         }
     }
-    // 新增：删除订单接口
+    // 删除订单：同时恢复书籍为上架状态
     @DeleteMapping("/delete/{orderId}")
     public R<String> deleteOrder(
             @PathVariable Long orderId,
-            @RequestHeader(required = false) String token
+            @RequestAttribute(value = "userId", required = false) Long currentUserId,
+            @RequestAttribute(value = "role", required = false) String role
     ) {
         try {
-            // 1. 校验订单是否存在
             OrderInfo order = orderService.getById(orderId);
             if (order == null) {
-                // 调用R.fail返回「订单不存在」提示
                 return R.fail("订单不存在，删除失败！");
             }
-            // 2. 新增：校验订单状态（已支付订单不能删除）
-            if (order.getStatus() == 2) {
-                // 调用R.fail返回「已支付不可删」提示
-                return R.fail("已支付的订单不允许删除！");
+            if (!"admin".equals(role) && !currentUserId.equals(order.getUserId())) {
+                return R.fail("权限不足！只能删除自己的订单");
             }
-            // 3. 执行删除
-            boolean deleteSuccess = orderService.removeById(orderId);
-            if (deleteSuccess) {
-                return R.ok("订单删除成功！");
-            } else {
-                return R.fail("订单删除失败，请重试！");
-            }
+            return orderService.deleteOrder(orderId);
         } catch (Exception e) {
             e.printStackTrace();
             return R.fail("系统异常，删除失败：" + e.getMessage());

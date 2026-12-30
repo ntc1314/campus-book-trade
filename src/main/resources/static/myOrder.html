@@ -341,14 +341,14 @@
                 // 绑定「删除订单」按钮事件
                 $("#orderList").on("click", ".del-btn", function() {
                     const orderId = $(this).attr("data-id");
-                    if (confirm("⚠️ 确认删除该订单吗？删除后无法恢复！")) {
+                    if (confirm("确认删除该订单吗？删除后对应书籍将重新上架。")) {
                         $.ajax({
                             url: "/order/delete/" + orderId,
                             type: "DELETE",
                             headers: { "token": token },
                             success: function(res) {
                                 if (res.code === 200) {
-                                    alert("订单删除成功！");
+                                    alert(res.msg || "订单删除成功，书籍已重新上架！");
                                     loadMyOrders();
                                 } else {
                                     alert("删除失败：" + res.msg);

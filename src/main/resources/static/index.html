@@ -890,7 +890,10 @@
                             let isSelf = userInfo.userId == item.userId;
                             let isAdmin = userInfo.role === "admin";
 
-                            let btns = `<button class="btn btn-xs btn-primary buy-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}"><i class="fa fa-shopping-cart"></i> 下单</button>`;
+                            // 自己发布的书不能下单，仅显示标识
+                            let btns = isSelf
+                                ? `<span class="text-muted"> &nbsp; 自己发布</span>`
+                                : `<button class="btn btn-xs btn-primary buy-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}"><i class="fa fa-shopping-cart"></i> 下单</button>`;
 
                             // 管理员可以操作所有商品，普通用户只能操作自己的
                             if (isAdmin || isSelf) {
@@ -1022,6 +1025,7 @@
                 success: function (res) {
                     if (res.code === 200) {
                         alert(res.msg || "下单成功！可前往「我的订单」查看");
+                        loadBooks(); // 下单后书籍自动下架，立即刷新列表
                     } else {
                         alert("下单失败：" + res.msg);
                     }
