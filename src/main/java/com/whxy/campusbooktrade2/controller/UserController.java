@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 @RestController
@@ -38,5 +39,28 @@ public class UserController {
         result.put("username", loginUser.getUsername());
         result.put("role", loginUser.getRole()); // 返回角色给前端
         return R.ok(result);
+    }
+
+    /**
+     * 注册接口（前端 register.html 请求 POST /user/register）
+     */
+    @PostMapping("/register")
+    public R<User> register(@RequestBody User user) {
+        if (user == null || user.getUsername() == null || user.getUsername().trim().isEmpty()
+                || user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+            return R.fail("用户名和密码不能为空");
+        }
+        // 用户名唯一性校验
+        User exists = userService.getOne(new LambdaQueryWrapper<User>()
+                .eq(User::getUsername, user.getUsername().trim()));
+        if (exists != null) {
+            return R.fail("用户名已存在");
+        }
+        user.setUsername(user.getUsername().trim());
+        user.setId(null);
+        user.setRole("user");
+        user.setCreateTime(new Date());
+        userService.save(user);
+        return R.ok(user);
     }
 }
