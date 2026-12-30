@@ -167,6 +167,14 @@
 <script src="https://cdn.jsdelivr.net/npm/jquery@1.12.4/dist/jquery.min.js"></script>
 <script>
     $(function () {
+        // 注册成功跳转过来时，预填新用户名并清空默认演示密码
+        let newUsername = sessionStorage.getItem("prefillUsername");
+        if (newUsername) {
+            $("input[name='username']").val(newUsername);
+            $("input[name='password']").val("");
+            sessionStorage.removeItem("prefillUsername");
+        }
+
         $('#loginForm').submit(function (e) {
             e.preventDefault();
 
